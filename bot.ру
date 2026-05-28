@@ -1,0 +1,12 @@
+from telegram.ext import Updater, CommandHandler
+
+TOKEN = "8996860873:AAEK_3yr3iGnNzDvU833ATMkEzV5Tf2w4j0"
+
+def start(update, context):
+    update.message.reply_text("💎 БОТ РАБОТАЕТ!")
+
+updater = Updater(TOKEN, use_context=True)
+updater.dispatcher.add_handler(CommandHandler("start", start))
+print("✅ Бот запущен!")
+updater.start_polling()
+updater.idle()

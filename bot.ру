@@ -1,12 +1,46 @@
 from telegram.ext import Updater, CommandHandler
+import json
+import os
+from datetime import datetime
 
 TOKEN = "8996860873:AAEK_3yr3iGnNzDvU833ATMkEzV5Tf2w4j0"
+DATA_FILE = "users.json"
+
+def load_users():
+    if os.path.exists(DATA_FILE):
+        with open(DATA_FILE, "r") as f:
+            return json.load(f)
+    return {}
+
+def save_users(users):
+    with open(DATA_FILE, "w") as f:
+        json.dump(users, f, indent=4)
 
 def start(update, context):
-    update.message.reply_text("💎 БОТ РАБОТАЕТ!")
+    user_id = str(update.effective_user.id)
+    users = load_users()
+    if user_id not in users:
+        users[user_id] = {"balance": 50, "miners": 1, "last": datetime.now().timestamp()}
+        save_users(users)
+    update.message.reply_text(f"💎 VAMINING\n💰 Баланс: ${users[user_id]['balance']}")
+
+def balance(update, context):
+    user_id = str(update.effective_user.id)
+    users = load_users()
+    if user_id not in users:
+        start(update, context)
+        return
+    now = datetime.now().timestamp()
+    elapsed = now - users[user_id]["last"]
+    earned = users[user_id]["miners"] * 0.3 * elapsed
+    users[user_id]["balance"] += earned
+    users[user_id]["last"] = now
+    save_users(users)
+    update.message.reply_text(f"💰 Баланс: ${users[user_id]['balance']:.2f}")
 
 updater = Updater(TOKEN, use_context=True)
 updater.dispatcher.add_handler(CommandHandler("start", start))
+updater.dispatcher.add_handler(CommandHandler("balance", balance))
 print("✅ Бот запущен!")
 updater.start_polling()
 updater.idle()
